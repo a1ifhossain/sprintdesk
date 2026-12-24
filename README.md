@@ -6,7 +6,7 @@ A multi-tenant issue tracker: workspaces with roles, a drag-and-drop board, full
 
 ![Creating an issue, dragging it across the board, commenting and searching](docs/demo.gif)
 
-*Creating an issue, dragging it across the board, commenting and searching. [Watch the sharper video](docs/demo.mp4).*
+*Creating an issue, dragging it across the board, commenting and searching. [Download the video in higher quality](docs/demo.mp4?raw=true).*
 
 ## Features
 
