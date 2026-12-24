@@ -1,0 +1,1076 @@
+openapi: 3.0.3
+info:
+  title: SprintDesk API
+  version: 1.0.0
+paths:
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        '204':
+          description: No response body
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/workspaces/:
+    get:
+      operationId: workspaces_list
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Workspace'
+          description: ''
+    post:
+      operationId: workspaces_create
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+          description: ''
+  /api/workspaces/{workspace}/members/:
+    get:
+      operationId: workspaces_members_list
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Membership'
+          description: ''
+    post:
+      operationId: workspaces_members_create
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembershipRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/workspaces/{workspace}/members/{id}/:
+    patch:
+      operationId: workspaces_members_partial_update
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipRoleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+    delete:
+      operationId: workspaces_members_destroy
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/workspaces/{workspace}/projects/:
+    get:
+      operationId: workspaces_projects_list
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+          description: ''
+    post:
+      operationId: workspaces_projects_create
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+  /api/workspaces/{workspace}/projects/{project}/issues/:
+    get:
+      operationId: workspaces_projects_issues_list
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: query
+        name: assignee
+        schema:
+          type: string
+        description: A user id, `me` or `none`.
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: query
+        name: priority
+        schema:
+          type: string
+          enum:
+          - high
+          - low
+          - medium
+          - urgent
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Full-text search, best match first.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - backlog
+          - done
+          - in_progress
+          - todo
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIssueList'
+          description: ''
+    post:
+      operationId: workspaces_projects_issues_create
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: query
+        name: assignee
+        schema:
+          type: string
+        description: A user id, `me` or `none`.
+      - in: query
+        name: priority
+        schema:
+          type: string
+          enum:
+          - high
+          - low
+          - medium
+          - urgent
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Full-text search, best match first.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - backlog
+          - done
+          - in_progress
+          - todo
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+  /api/workspaces/{workspace}/projects/{project}/issues/{number}/:
+    get:
+      operationId: workspaces_projects_issues_retrieve
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+    patch:
+      operationId: workspaces_projects_issues_partial_update
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIssueUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+    delete:
+      operationId: workspaces_projects_issues_destroy
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/workspaces/{workspace}/projects/{project}/issues/{number}/activity/:
+    get:
+      operationId: workspaces_projects_issues_activity_list
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+          description: ''
+  /api/workspaces/{workspace}/projects/{project}/issues/{number}/comments/:
+    get:
+      operationId: workspaces_projects_issues_comments_list
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+          description: ''
+    post:
+      operationId: workspaces_projects_issues_comments_create
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/workspaces/{workspace}/projects/{project}/issues/{number}/move/:
+    post:
+      operationId: workspaces_projects_issues_move_create
+      description: |-
+        Resolves the tenant from the URL.
+
+        Non-members get 404 rather than 403, so workspace names cannot be probed. All
+        lookups below start from `self.workspace`, never from an unscoped manager.
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: workspace
+        schema:
+          type: string
+        required: true
+      tags:
+      - workspaces
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueMoveRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+components:
+  schemas:
+    Activity:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+          nullable: true
+        changes:
+          type: object
+          additionalProperties:
+            type: array
+            items: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actor
+      - changes
+      - created_at
+      - id
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+          nullable: true
+        body:
+          type: string
+          maxLength: 5000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - body
+      - created_at
+      - id
+    CommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+      required:
+      - body
+    Issue:
+      type: object
+      properties:
+        key:
+          type: string
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 20000
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        assignee:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+        reporter:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        version:
+          type: integer
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assignee
+      - comment_count
+      - created_at
+      - key
+      - number
+      - reporter
+      - title
+      - updated_at
+      - version
+    IssueMoveRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        before:
+          type: integer
+          nullable: true
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - status
+      - version
+    IssueRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 20000
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        assignee_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - title
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    Membership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - id
+      - user
+    MembershipRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          writeOnly: true
+          minLength: 1
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - email
+    PaginatedIssueList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+    PatchedIssueUpdateRequest:
+      type: object
+      description: Updates must say which version they were based on.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 20000
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        assignee_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        version:
+          type: integer
+          minimum: 1
+    PatchedMembershipRoleRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+    PriorityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - urgent
+      type: string
+      description: |-
+        * `low` - Low
+        * `medium` - Medium
+        * `high` - High
+        * `urgent` - Urgent
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        key:
+          type: string
+          pattern: ^[A-Z][A-Z0-9]{1,5}$
+          maxLength: 6
+        open_issues:
+          type: integer
+          readOnly: true
+          default: 0
+      required:
+      - id
+      - key
+      - name
+      - open_issues
+    ProjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        key:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z][A-Z0-9]{1,5}$
+          maxLength: 6
+      required:
+      - key
+      - name
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - name
+      - password
+    RoleEnum:
+      enum:
+      - viewer
+      - member
+      - admin
+      - owner
+      type: string
+      description: |-
+        * `viewer` - Viewer
+        * `member` - Member
+        * `admin` - Admin
+        * `owner` - Owner
+    Session:
+      type: object
+      properties:
+        access:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access
+      - user
+    StatusEnum:
+      enum:
+      - backlog
+      - todo
+      - in_progress
+      - done
+      type: string
+      description: |-
+        * `backlog` - Backlog
+        * `todo` - Todo
+        * `in_progress` - In Progress
+        * `done` - Done
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+      required:
+      - email
+      - id
+      - name
+    Workspace:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+      required:
+      - id
+      - name
+      - role
+      - slug
+    WorkspaceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - name
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
